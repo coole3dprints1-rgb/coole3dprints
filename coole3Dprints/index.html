@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>coole3dprints – Webshop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      padding: 1.2rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #020617;
+      border-bottom: 1px solid #111827;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: #0b1120;
+      border: 1px solid #1f2937;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .cart-count {
+      background: #ef4444;
+      color: white;
+      border-radius: 999px;
+      padding: 0 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 3.5rem 2rem 2.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top, #1d4ed8 0, #020617 55%);
+    }
+    .hero h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      color: #9ca3af;
+      max-width: 520px;
+      margin: 0.5rem auto 0;
+      font-size: 0.95rem;
+    }
+
+    .section {
+      padding: 2.5rem 2rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section h3 {
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      border: 1px solid #111827;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      padding: 1rem 1.2rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .color-row {
+      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .color-swatches {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .color-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid #020617;
+      box-shadow: 0 0 0 1px #1f2937;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .color-swatch:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    .color-black { background: #020617; }
+    .color-white { background: #f9fafb; }
+    .color-pink  { background: #ec4899; }
+    .color-yellow{ background: #eab308; }
+    .color-green { background: #15803d; }
+    .color-navy  { background: #1d4ed8; }
+
+    .price-row {
+      margin-top: 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .price {
+      font-weight: 600;
+      color: #22c55e;
+      font-size: 1rem;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    footer {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid #111827;
+      font-size: 0.8rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    #checkout-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 360px;
+      max-width: 100%;
+      height: 100%;
+      background: #020617;
+      border-left: 1px solid #111827;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.6);
+      transform: translateX(100%);
+      transition: transform 0.22s ease-out;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+    }
+    #checkout-panel.open {
+      transform: translateX(0);
+    }
+
+    .checkout-header {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid #111827;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .checkout-close {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .checkout-body {
+      padding: 1rem 1.2rem;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .cart-item-name { font-weight: 500; }
+    .cart-item-meta { font-size: 0.8rem; color: #9ca3af; }
+    .cart-item-remove {
+      border: none;
+      background: transparent;
+      color: #f97316;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .totals {
+      margin-top: 0.5rem;
+      border-top: 1px solid #111827;
+      padding-top: 0.6rem;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .checkout-form {
+      margin-top: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      font-size: 0.85rem;
+    }
+    .checkout-form input,
+    .checkout-form select,
+    .checkout-form textarea {
+      padding: 0.55rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+    }
+    .checkout-submit {
+      margin-top: 0.4rem;
+      padding: 0.7rem;
+      border-radius: 999px;
+      border: none;
+      background: #38bdf8;
+      color: #020617;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        padding: 1rem 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+      }
+      .hero {
+        padding: 2.5rem 1.2rem 2rem;
+      }
+      .section {
+        padding: 2rem 1.2rem 2.5rem;
+      }
+      #checkout-panel {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>coole3dprints</h1>
+  <nav>
+    <a href="#prints">Prints</a>
+    <div id="cart-pill" class="cart-pill">
+      <span>Winkelmandje</span>
+      <span class="cart-count" id="cart-count">0</span>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Bestel jouw 3D prints</h2>
+  <p>Kies je favoriete model, selecteer een kleur en reken af via een strak, simpel en snel systeem.</p>
+</section>
+
+<section id="prints" class="section">
+  <h3>Producten</h3>
+  <div class="grid">
+
+    <!-- PRODUCT 1 -->
+    <article class="card" data-name="Thug Life Glasses" data-price="4.50">
+      <img src="thug life glasses.png" alt="Thug Life Glasses" />
+      <div class="card-body">
+        <div class="card-title">Thug Life Glasses</div>
+        <div class="card-desc">Een stijlvolle zonnebril met een uniek design, perfect voor buiten of als accessoire.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€4,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 2 -->
+    <article class="card" data-name="Yawning Cat" data-price="5">
+      <img src="kat.png" alt="Gapende kat" />
+      <div class="card-body">
+        <div class="card-title">Yawning Cat</div>
+        <div class="card-desc">Een 3D-geprinte kat die openstaat, perfect voor kantoor of als decoratie.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€5</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 3 -->
+    <article class="card" data-name="Business Card Holder" data-price="6.50">
+      <img src="buisnesskaarthouder.png" alt="Business Card Holder" />
+      <div class="card-body">
+        <div class="card-title">Business Card Holder</div>
+        <div class="card-desc">Een praktische houder voor business cards, ideaal voor kantoor of school.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€6,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 4 -->
+    <article class="card" data-name="Pen Holder" data-price="12.50">
+      <img src="penhouder.png" alt="Pennen houder" />
+      <div class="card-body">
+        <div class="card-title">Pen Holder</div>
+        <div class="card-desc">Een praktische houder voor pen en potlood, ideaal voor kantoor of school.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€12,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 5 -->
+    <article class="card" data-name="Phone Stand" data-price="5">
+      <img src="telefoonhouder.png" alt="Telefoonhouder" />
+      <div class="card-body">
+        <div class="card-title">Phone Stand</div>
+        <div class="card-desc">Telefoonhouder, perfect om films te kijken.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€5</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 6 -->
+    <article class="card" data-name="I Love You Keychain" data-price="3">
+      <img src="iloveukeychain.png" alt="I Love You Keychain" />
+      <div class="card-body">
+        <div class="card-title">I Love You Keychain</div>
+        <div class="card-desc">Een romantische keychain met een “I love you” tekst, ideaal voor een cadeau.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€3</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 7 -->
+    <article class="card" data-name="Phone Dock" data-price="7.50">
+      <img src="magsafeopladerproduct.png" alt="Telefoon Dock" />
+      <div class="card-body">
+        <div class="card-title">Phone Dock</div>
+        <div class="card-desc">Compacte telefoonhouder, ideaal voor opladen of video’s kijken. Oplader niet inbegrepen!</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€7,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 8 -->
+    <article class="card" data-name="Easter Bunny Egg Holder" data-price="3.50">
+      <img src="bunnyeggholder.png" alt="Pasen kinder ei" />
+      <div class="card-body">
+        <div class="card-title">Easter Bunny Egg Holder</div>
+        <div class="card-desc">Een schattige kinder-eihouder als konijn met een zachte vorm en een vrolijke kleur.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€3,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 9 -->
+    <article class="card" data-name="low poly kat" data-price="4.50">
+      <img src="lowpolykat.png" alt="Low poly kat" />
+      <div class="card-body">
+        <div class="card-title">Low Poly Kat</div>
+        <div class="card-desc">Een schattige low poly kat, perfect voor een klein cadeautje.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€4,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 10 -->
+    <article class="card" data-name="low poly hond" data-price="5.50">
+      <img src="lowpolyhond.png" alt="Low poly hond" />
+      <div class="card-body">
+        <div class="card-title">Low Poly Hond</div>
+        <div class="card-desc">Een schattige low poly hond, perfect voor een klein cadeautje.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€5,50</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 11 -->
+    <article class="card" data-name="low poly konijn" data-price="3">
+      <img src="lowpolykonijn.png" alt="Low poly konijn" />
+      <div class="card-body">
+        <div class="card-title">Low Poly Konijn</div>
+        <div class="card-desc">Een schattig low poly konijn, perfect voor een klein cadeautje.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€3</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCT 12 -->
+    <article class="card" data-name="low poly zeehond" data-price="3">
+      <img src="lowpolyzeehond.png" alt="Low poly zeehond" />
+      <div class="card-body">
+        <div class="card-title">Low Poly Zeehond</div>
+        <div class="card-desc">Een schattige low poly zeehond, perfect voor een klein cadeautje.</div>
+        <div class="color-row">
+          <div class="color-swatches">
+            <button class="color-swatch color-black" data-color="Zwart"></button>
+            <button class="color-swatch color-white" data-color="Wit"></button>
+            <button class="color-swatch color-pink" data-color="Roze"></button>
+            <button class="color-swatch color-yellow" data-color="Geel"></button>
+            <button class="color-swatch color-green" data-color="Groen"></button>
+            <button class="color-swatch color-navy" data-color="Donkerblauw"></button>
+          </div>
+        </div>
+        <div class="price-row">
+          <span class="price">€3,00</span>
+          <span class="hint">Klik op een kleur om toe te voegen</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<footer>
+  © <span id="year"></span> coole3dprints
+</footer>
+
+<aside id="checkout-panel">
+  <div class="checkout-header">
+    <h3>Winkelmandje & afrekenen</h3>
+    <button class="checkout-close" id="checkout-close">✕</button>
+  </div>
+
+  <div class="checkout-body">
+    <div>
+      <div class="cart-list" id="cart-list"></div>
+      <div class="totals">
+        <div class="totals-row">
+          <span>Subtotaal</span>
+          <span>€<span id="subtotal">0.00</span></span>
+        </div>
+        <div class="totals-row">
+          <span>Verzendkosten</span>
+          <span>€<span id="shipping-cost">0.00</span></span>
+        </div>
+        <div class="totals-row">
+          <strong>Totaal</strong>
+          <strong>€<span id="grand-total">0.00</span></strong>
+        </div>
+      </div>
+    </div>
+
+    <form class="checkout-form" action="https://formspree.io/f/xrekwlkb" method="POST" onsubmit="return submitOrder()">
+      <label>Naam
+        <input type="text" name="naam" required />
+      </label>
+      <label>E-mail
+        <input type="email" name="email" required />
+      </label>
+      <label>Straat + huisnummer
+        <input type="text" name="adres" required />
+      </label>
+      <label>Postcode
+        <input type="text" name="postcode" pattern="[0-9]{4}[A-Za-z]{2}" required />
+      </label>
+      <label>Plaats
+        <input type="text" name="plaats" required />
+      </label>
+      <label>Verzendmethode
+        <select name="verzendmethode" id="shipping" required>
+          <option value="">Kies een verzendmethode</option>
+          <option value="PostNL – €5.50">PostNL – €5,50</option>
+          <option value="DHL – €5.95">DHL – €5,95</option>
+        </select>
+      </label>
+      <label>Bestelling
+        <textarea id="order-field" name="bestelling" readonly required></textarea>
+      </label>
+      <button type="submit" class="checkout-submit">Bestelling versturen</button>
+    </form>
+  </div>
+</aside>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+const cart = [];
+
+const cartCountEl = document.getElementById("cart-count");
+const cartListEl = document.getElementById("cart-list");
+const subtotalEl = document.getElementById("subtotal");
+const shippingCostEl = document.getElementById("shipping-cost");
+const grandTotalEl = document.getElementById("grand-total");
+const checkoutPanel = document.getElementById("checkout-panel");
+const cartPill = document.getElementById("cart-pill");
+const checkoutClose = document.getElementById("checkout-close");
+const shippingSelect = document.getElementById("shipping");
+const orderField = document.getElementById("order-field");
+
+function openCheckout() {
+  checkoutPanel.classList.add("open");
+}
+function closeCheckout() {
+  checkoutPanel.classList.remove("open");
+}
+
+cartPill.addEventListener("click", openCheckout);
+checkoutClose.addEventListener("click", closeCheckout);
+
+document.querySelectorAll(".color-swatch").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const card = btn.closest(".card");
+    const name = card.dataset.name;
+    const price = parseFloat(card.dataset.price);
+    const color = btn.dataset.color;
+
+    cart.push({ name, price, color });
+    updateCartUI();
+    openCheckout();
+  });
+});
+
+function updateCartUI() {
+  cartCountEl.textContent = cart.length;
+
+  cartListEl.innerHTML = "";
+  let subtotal = 0;
+
+  cart.forEach((item, index) => {
+    subtotal += item.price;
+
+    const row = document.createElement("div");
+    row.className = "cart-item-row";
+
+    const main = document.createElement("div");
+    main.className = "cart-item-main";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "cart-item-name";
+    nameEl.textContent = item.name;
+
+    const metaEl = document.createElement("div");
+    metaEl.className = "cart-item-meta";
+    metaEl.textContent = `${item.color} – €${item.price.toFixed(2)}`;
+
+    main.appendChild(nameEl);
+    main.appendChild(metaEl);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "cart-item-remove";
+    removeBtn.textContent = "Verwijderen";
+    removeBtn.addEventListener("click", () => {
+      cart.splice(index, 1);
+      updateCartUI();
+    });
+
+    row.appendChild(main);
+    row.appendChild(removeBtn);
+    cartListEl.appendChild(row);
+  });
+
+  subtotalEl.textContent = subtotal.toFixed(2);
+
+  let shippingCost = 0;
+  const shippingVal = shippingSelect.value;
+  if (shippingVal.includes("PostNL")) shippingCost = 5.50;
+  if (shippingVal.includes("DHL")) shippingCost = 5.95;
+
+  shippingCostEl.textContent = shippingCost.toFixed(2);
+  const grandTotal = subtotal + shippingCost;
+  grandTotalEl.textContent = grandTotal.toFixed(2);
+
+  let text = "";
+  cart.forEach(item => {
+    text += `${item.name} (${item.color}) – €${item.price.toFixed(2)}\n`;
+  });
+
+  if (shippingVal) {
+    text += `\nVerzendmethode: ${shippingVal}`;
+    text += `\nVerzendkosten: €${shippingCost.toFixed(2)}`;
+    text += `\n\nTotaal (incl. verzending): €${grandTotal.toFixed(2)}`;
+  }
+
+  orderField.value = text.trim();
+}
+
+shippingSelect.addEventListener("change", updateCartUI);
+
+function submitOrder() {
+  if (cart.length === 0) {
+    alert("Je winkelmandje is leeg.");
+    return false;
+  }
+
+  const requiredFields = ["naam", "email", "adres", "postcode", "plaats"];
+  for (let field of requiredFields) {
+    const el = document.querySelector(`[name="${field}"]`);
+    if (!el.value.trim()) {
+      alert("Vul alle velden in voordat je afrekent.");
+      el.focus();
+      return false;
+    }
+  }
+
+  const pc = document.querySelector('[name="postcode"]').value.trim();
+  if (!/^[0-9]{4}[A-Za-z]{2}$/.test(pc)) {
+    alert("Postcode moet in het formaat 1234AB zijn.");
+    return false;
+  }
+
+  if (!shippingSelect.value) {
+    alert("Kies een verzendmethode.");
+    return false;
+  }
+
+  updateCartUI();
+  return true;
+}
+</script>
+
+</body>
+</html>
